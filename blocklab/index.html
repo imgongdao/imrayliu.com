@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Block Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly classroom helper, calm, one idea per step
+   IDEA: a place-value mat on a desk with plastic base-ten blocks
+   PICTURE: the mat itself; blocks bundle into tens and break apart as the steps go
+   COLOUR and TYPE: primary plastic (blue hundreds, red tens, yellow ones) on white; Baloo 2 + Nunito
+   LAYOUT: tabs, problem row, mat left beside step talk, controls and paper sum right; stacked on phones */
+:root{color-scheme:light;--bg:#fff;--panel:#f3f5f9;--ink:#1b2030;--soft:#596075;--line:#dde2eb;--btn:#1b2030;--btnt:#fff;
+ --o:#f5b700;--t:#e4572e;--h:#2b6cd4;--th:#7a4fd0;--f:Nunito,system-ui,-apple-system,'Segoe UI',sans-serif;--fd:'Baloo 2',Nunito,system-ui,-apple-system,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#13151a;--panel:#1c1f26;--ink:#eef0f5;--soft:#a3a9b8;--line:#2d323c;--btn:#f5b700;--btnt:#1b2030}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#13151a;--panel:#1c1f26;--ink:#eef0f5;--soft:#a3a9b8;--line:#2d323c;--btn:#f5b700;--btnt:#1b2030}
+html{-webkit-text-size-adjust:100%}
+button,a,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3,.big,.written{font-family:var(--fd)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0}
+.lede{margin:6px 0 18px;color:var(--soft);max-width:60ch}
+h3{font-size:18px;margin:0 0 8px}
+.top{border-bottom:1px solid var(--line);padding-bottom:0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs a{font:700 16px var(--f);color:var(--ink);text-decoration:none;padding:12px 18px;border-radius:12px 12px 0 0;border:1px solid transparent;border-bottom:0;min-height:44px}
+.tabs a[aria-current=page]{background:var(--panel);border-color:var(--line)}
+.tabs a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--h);outline-offset:2px}
+main.band{background:var(--panel);padding-top:20px}
+#prob{margin-bottom:18px}
+#prob form,.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+input{font:700 22px var(--fd);width:5.2em;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:48px}
+.op{font:800 30px var(--fd)}
+button{font:700 16px var(--f);min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.primary{background:var(--btn);border-color:var(--btn);color:var(--btnt)}
+button.ghost{border-color:transparent;background:none;text-decoration:underline}
+button:disabled{opacity:.35;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border:1.5px solid var(--line);background:var(--bg);text-align:left;line-height:1.2;padding:6px 12px}
+.chip small{display:block;font-weight:600;color:var(--soft);font-size:13px}
+.err{color:var(--t);font-weight:700;margin:8px 0 0;min-height:1em}
+.work{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);grid-template-areas:"mat say" "mat ctl" "mat wr";grid-template-rows:auto auto 1fr;gap:16px 24px}
+#mat{grid-area:mat;align-self:start}#say{grid-area:say}#ctl{grid-area:ctl}#wr{grid-area:wr}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.stepn{margin:0;font-size:13px;font-weight:800;color:var(--soft)}
+.talk{font-size:19px;line-height:1.5;margin:6px 0 10px}
+.dots{display:flex;flex-wrap:wrap;gap:4px}.dots i{width:14px;height:6px;border-radius:3px;background:var(--line)}.dots i.done{background:var(--ink)}
+#ctl{display:flex;flex-wrap:wrap;gap:8px}
+#ctl .primary{flex:1 1 140px}
+.k{font-weight:800;padding:0 .3em;border-radius:6px;background:color-mix(in srgb,var(--c) 30%,transparent);white-space:nowrap}
+.col0{--c:var(--o);--ct:#1b2030}.col1{--c:var(--t);--ct:#fff}.col2{--c:var(--h);--ct:#fff}.col3{--c:var(--th);--ct:#fff}
+.mat{display:grid;gap:8px;min-height:clamp(300px,46vh,480px)}
+.mcol{container-type:inline-size;display:flex;flex-direction:column;border-radius:14px;background:color-mix(in srgb,var(--c) 10%,var(--bg));border:2px solid color-mix(in srgb,var(--c) 35%,transparent);overflow:hidden;transition:box-shadow .2s}
+.mcol.on{border-color:var(--c);box-shadow:0 0 0 3px var(--c)}
+.mcol header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;background:var(--c);color:var(--ct);padding:8px 10px;font-weight:800;font-size:15px}
+.cnt{font:800 22px/1 var(--fd);min-width:1.6em;text-align:center;background:var(--bg);color:var(--ink);border-radius:8px;padding:3px 4px 0}
+.cnt.over{box-shadow:0 0 0 3px var(--ink);background:#fff;color:#c0262d}
+.blocks{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;justify-content:center;padding:14px 8px}
+.empty{color:var(--soft);font-size:14px;margin:8px 0}
+.chunk{display:flex;flex-wrap:wrap;gap:2px;padding:4px;border:2.5px solid transparent;border-radius:9px;position:relative;align-content:flex-start}
+.col0 .chunk{display:grid;grid-template-columns:repeat(5,var(--u))}
+.col2 .chunk{gap:3px}.col3 .chunk{gap:14px;padding:10px 12px 4px 4px}
+.chunk.lasso{border:2.5px dashed var(--ink);background:color-mix(in srgb,var(--c) 22%,transparent)}
+.chunk.lasso::after{content:'10';position:absolute;top:-11px;right:-9px;background:var(--ink);color:var(--bg);font:800 13px/20px var(--f);border-radius:10px;padding:0 7px}
+.b{display:block;background-color:var(--c);border-radius:2px;box-shadow:inset 0 -2px 0 rgb(0 0 0/.2),inset 0 1px 0 rgb(255 255 255/.5)}
+.one{width:var(--u);height:var(--u);border-radius:3px}
+.ten{width:var(--u);height:calc(var(--u)*10);background-image:repeating-linear-gradient(180deg,transparent 0 calc(var(--u) - 1px),rgb(0 0 0/.25) calc(var(--u) - 1px) var(--u))}
+.hun,.tho{width:calc(var(--u)*10);height:calc(var(--u)*10);background-image:repeating-linear-gradient(180deg,transparent 0 calc(var(--u) - 1px),rgb(0 0 0/.2) calc(var(--u) - 1px) var(--u)),repeating-linear-gradient(90deg,transparent 0 calc(var(--u) - 1px),rgb(0 0 0/.2) calc(var(--u) - 1px) var(--u))}
+.tho{box-shadow:2px -2px 0 #5a35a8,4px -4px 0 var(--c),6px -6px 0 #5a35a8,8px -8px 0 var(--c),10px -10px 0 #5a35a8}
+.s-b{background-color:color-mix(in srgb,var(--c) 50%,#fff)}
+.s-c,.s-new{outline:2px solid var(--ink);outline-offset:1px}
+.s-new{animation:pop .55s ease-out}
+.s-gone{opacity:.25;box-shadow:none;outline:1.5px dashed var(--ink);outline-offset:-1.5px}
+.slot{width:var(--u);height:var(--u);border-radius:3px;border:1.5px dashed color-mix(in srgb,var(--ink) 25%,transparent)}
+.mcol footer{display:flex;gap:6px;padding:8px;justify-content:center}
+.mcol footer button{flex:1;font:800 24px/1 var(--fd);padding:6px 0;max-width:70px;border-color:var(--c)}
+.dv .mat{min-height:0;height:auto}.dv .blocks{min-height:90px}
+.mh{font-weight:800;margin:0 0 6px;font-size:14px;color:var(--soft)}.mh+.mat+.mh{margin-top:16px}
+.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.plate{background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:8px 10px;min-height:100px}
+.plate small{font-weight:800;color:var(--soft);font-size:13px}
+.pb{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;margin-top:6px}
+.pr{display:flex;flex-wrap:wrap;gap:2px;--u:5px}.pr.col0{--u:9px;display:grid;grid-template-columns:repeat(5,var(--u))}.pr.col2{gap:3px}
+.written .dd{border-top:4px solid var(--ink)}.written .dd.first{border-left:4px solid var(--ink);border-top-left-radius:10px}
+.written .dvs{text-align:right;padding-right:.12em}
+.written sup{font-size:.45em;color:var(--t);font-weight:800;vertical-align:super;margin-right:1px}
+.written .rem{font-size:.55em;align-self:end;white-space:nowrap;text-align:left;padding-left:.2em;color:var(--t);font-weight:800}
+@keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.15)}100%{transform:none}}
+.written{display:grid;justify-content:center;font-weight:700;font-size:clamp(34px,5vw,46px);line-height:1;margin:6px 0 4px}
+.written .c{text-align:center;padding:.1em 0;min-height:1.2em}
+.written .on{background:color-mix(in srgb,var(--c) 22%,transparent)}
+.written .lbl span{display:inline-block;font:800 12px/20px var(--f);min-width:22px;border-radius:6px;background:var(--c);color:var(--ct)}
+.written .tp{font-size:.45em;white-space:nowrap;align-self:end;color:var(--t);font-weight:800}
+.written .tp s,.written .strike{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--t)}
+.written .strike{opacity:.55}
+.written .rule{grid-column:1/-1;height:4px;background:var(--ink);border-radius:2px;margin:2px 0}
+.written .faded{opacity:.3}
+.written .pop{animation:pop .5s ease-out}
+.area{display:flex;gap:4px;margin-top:6px}
+.area .box{min-width:68px;background:var(--c);color:var(--ct);border-radius:8px;padding:10px 8px;min-height:84px;display:flex;flex-direction:column;justify-content:space-between;font-weight:700;font-size:14px}
+.area .box b{font:800 24px var(--fd)}
+.sum{margin:8px 0 0;font-weight:700}
+.big{font-size:clamp(56px,9vw,80px);line-height:1;margin:6px 0 10px;font-weight:800;display:flex;gap:4px}
+.big span{border-bottom:8px solid var(--c);padding:0 2px}
+.exp{font-size:20px;font-weight:700;margin:0}
+.words{color:var(--soft);margin:2px 0 0;font-size:17px}
+.note{background:color-mix(in srgb,var(--t) 14%,transparent);border-radius:10px;padding:8px 12px;margin:10px 0 0;font-weight:600}
+.chal{font-size:18px;margin:0 0 10px}
+.fb{font-weight:700;margin:10px 0 0;min-height:1.5em}
+#wr form{margin-bottom:16px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px 32px}
+.tips p{margin:4px 0 0;color:var(--soft)}
+.tips h3{font-size:17px;font-family:var(--f)}
+@media(max-width:900px){.work{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px 16px}.talk{font-size:17px}.card{padding:14px}.band{padding-top:18px;padding-bottom:18px}.lede{margin-bottom:12px}}
+@media(max-width:700px){.work{grid-template-columns:minmax(0,1fr);grid-template-areas:"say" "mat" "wr" "ctl";grid-template-rows:auto}
+ #ctl{position:sticky;bottom:0;background:var(--panel);padding:10px 0;z-index:2;border-top:1px solid var(--line)}
+ .mat{min-height:300px}}
+@media(max-width:480px){.mat{gap:4px}.mcol header{font-size:12px;padding:6px}.blocks{padding:10px 2px;gap:5px}.talk{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header class="band top"><div class="wrap">
+ <h1>Block Lab</h1>
+ <p class="lede">See what every digit really means. Build numbers with blocks, then watch ten ones bundle into a ten and a ten break apart, one step at a time.</p>
+ <nav class="tabs" aria-label="Activities">
+  <a href="#build" data-m="build">Place value</a><a href="#add" data-m="add">Add</a><a href="#subtract" data-m="subtract">Subtract</a><a href="#multiply" data-m="multiply">Multiply</a><a href="#divide" data-m="divide">Divide</a>
+ </nav>
+</div></header>
+<main class="band"><div class="wrap">
+ <div id="prob" hidden></div>
+ <div class="work">
+  <div id="mat"></div>
+  <div id="say" class="card" aria-live="polite"></div>
+  <div id="ctl"></div>
+  <div id="wr" class="card"></div>
+ </div>
+</div></main>
+<section class="band"><div class="wrap">
+ <h2 style="font-size:28px;margin:0 0 14px">Using it together</h2>
+ <div class="tips">
+  <div><h3>Ask before every Next</h3><p>"What do you think happens now?" Guessing first is where the thinking happens. The button just checks the guess.</p></div>
+  <div><h3>Say "trade," not "carry the one"</h3><p>That little 1 is a real ten that moved to the next column. Point at the outlined block whenever it appears.</p></div>
+  <div><h3>Do the "more than 9 tens" challenges</h3><p>Seeing that 2 hundreds, 15 tens and 3 ones is still 353 is what makes borrowing make sense.</p></div>
+  <div><h3>Then cover the mat</h3><p>Once the blocks feel easy, have him work the paper sum first and use the blocks to check it.</p></div>
+ </div>
+</div></section>
+<script>
+{
+const P=['o','t','h','th'],NAME=['ones','tens','hundreds','thousands'],ONE=['one','ten','hundred','thousand'],VAL=[1,10,100,1000],SH=['O','T','H','Th'];
+const $=s=>document.querySelector(s);
+const dg=n=>[n%10,Math.floor(n/10)%10,Math.floor(n/100)%10,Math.floor(n/1000)%10];
+const len=n=>String(n).length;
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const nm=(i,pl=true,C=false)=>{const w=pl?NAME[i]:ONE[i];return `<span class="k col${i}">${C?cap(w):w}</span>`};
+const emptyMat=()=>({o:[],t:[],h:[],th:[]});
+const clone=o=>JSON.parse(JSON.stringify(o));
+const addBlocks=(m,n,s)=>{const d=dg(n);P.forEach((k,i)=>{for(let j=0;j<d[i];j++)m[k].push(s)})};
+const live=(m,k)=>m[k].filter(s=>s!=='gone').length;
+const setGrp=(m,k,n)=>{let c=0;m[k]=m[k].map(s=>(c<n&&s!=='gone')?(c++,'grp'):s)};
+const removeGrp=(m,k)=>{m[k]=m[k].filter(s=>s!=='grp')};
+const take=(m,k)=>{for(let j=m[k].length-1;j>=0;j--)if(m[k][j]!=='gone'){m[k].splice(j,1);return}};
+const markGone=(m,k,n)=>{let c=0;for(let j=m[k].length-1;j>=0&&c<n;j--)if(m[k][j]!=='gone'){m[k][j]='gone';c++}};
+const settle=m=>{for(const k of P)m[k]=m[k].filter(s=>s!=='gone').map(()=>'a')};
+const pl=(n,i)=>`${n} ${nm(i,n!==1)}`;
+function desc(n){const d=dg(n),p=[];for(let i=3;i>=0;i--)if(d[i])p.push(pl(d[i],i));if(!p.length)return 'no blocks at all';return p.length>1?p.slice(0,-1).join(', ')+' and '+p.at(-1):p[0]}
+const W1=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],W10=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function words(n){if(n<20)return W1[n];if(n<100)return W10[Math.floor(n/10)]+(n%10?'-'+W1[n%10]:'');if(n<1000)return W1[Math.floor(n/100)]+' hundred'+(n%100?' '+words(n%100):'');return words(Math.floor(n/1000))+' thousand'+(n%1000?' '+words(n%1000):'')}
+function maker(w){const S=[],mat=emptyMat();return{S,mat,push(say,col){S.push({mat:clone(mat),w:clone(w),say,col});for(const k of P)mat[k]=mat[k].map(s=>s==='new'?'c':s)}}}
+
+function stepsAdd(a,b){
+ const da=dg(a),db=dg(b),w={op:'+',a,b,res:a+b,carry:{},ans:{},top:{}},{S,mat,push}=maker(w);
+ addBlocks(mat,a,'a');push(`This is <b>${a}</b> in blocks: ${desc(a)}.`,null);
+ addBlocks(mat,b,'b');push(`Now bring in <b>${b}</b>: ${desc(b)}. The lighter blocks are the ${b}.`,null);
+ let carry=0;const L=Math.max(len(a),len(b));
+ for(let p=0;p<3;p++){
+  if(p>=L&&!carry)break;
+  const n=da[p]+db[p]+carry,k=P[p];
+  const say=`Count the ${nm(p)}: ${da[p]} + ${db[p]}${carry?' + 1 traded':''} = <b>${n}</b>.`;
+  if(n<10){w.ans[p]=n;push(say+` That's less than 10, so write <b>${n}</b> in the ${nm(p)} place.`,p);carry=0}
+  else{setGrp(mat,k,10);push(say+` That's 10 or more! Circle a group of ten ${nm(p)}.`,p);
+   removeGrp(mat,k);mat[P[p+1]].push('new');w.ans[p]=n-10;w.carry[p+1]=1;
+   push(`Trade 10 ${nm(p)} for 1 ${nm(p+1,false)}. It moves over to the ${nm(p+1)} column. That's the little <b>1</b> on top! ${pl(n-10,p)} stay, so write <b>${n-10}</b>.`,p);carry=1}
+ }
+ if(carry){w.ans[3]=1;push(`The traded block is <b>1 ${nm(3,false)}</b>. Write 1 in the ${nm(3)} place.`,3)}
+ settle(mat);push(`Done! ${a} + ${b} = <b>${a+b}</b>. Count the blocks: ${desc(a+b)}.`,null);
+ return S}
+
+function stepsSub(a,b){
+ const da=dg(a),db=dg(b),w={op:'−',a,b,res:a-b,carry:{},ans:{},top:{}},{S,mat,push}=maker(w);
+ for(let p=0;p<4;p++)w.top[p]=[da[p]];
+ const tp=(p,d)=>{const v=w.top[p];v.push(v.at(-1)+d)};
+ addBlocks(mat,a,'a');push(`Start with <b>${a}</b>: ${desc(a)}. We're going to take away <b>${b}</b>.`,null);
+ for(let p=0;p<len(a);p++){
+  const k=P[p],need=db[p];let have=live(mat,k);
+  if(have<need){
+   push(`${nm(p,true,true)}: take away ${need}, but there ${have===1?'is':'are'} only ${have}. Not enough! Borrow from the ${nm(p+1)}.`,p);
+   if(live(mat,P[p+1])===0){
+    take(mat,P[p+2]);for(let j=0;j<10;j++)mat[P[p+1]].push('new');tp(p+2,-1);tp(p+1,10);
+    push(`Uh-oh, there are 0 ${nm(p+1)} too. Go one more door over: break 1 ${nm(p+2,false)} into 10 ${nm(p+1)}.`,p+1);
+   }
+   take(mat,P[p+1]);for(let j=0;j<10;j++)mat[k].push('new');tp(p+1,-1);tp(p,10);have+=10;
+   push(`Break 1 ${nm(p+1,false)} into 10 ${nm(p)}. Now there are <b>${have}</b> ${nm(p)}. On paper, cross out and write the new numbers on top.`,p);
+  }
+  markGone(mat,k,need);w.ans[p]=have-need;
+  push(need?`Take away ${pl(need,p)}: ${have} − ${need} = <b>${have-need}</b>. Write ${have-need}.`:`Take away 0 ${nm(p)}. All ${have} stay, so write <b>${have}</b>.`,p);
+ }
+ settle(mat);push(`Done! ${a} − ${b} = <b>${a-b}</b>. The blocks left: ${desc(a-b)}.`,null);
+ return S}
+
+function stepsMul(a,m){
+ const da=dg(a),w={op:'×',a,b:m,res:a*m,carry:{},ans:{},top:{}},{S,mat,push}=maker(w);
+ for(let g=0;g<m;g++)addBlocks(mat,a,g%2?'b':'a');
+ push(`${a} × ${m} means <b>${m} group${m>1?'s':''} of ${a}</b>. Each group is ${desc(a)}. The groups take turns being dark and light.`,null);
+ let carry=0;
+ for(let p=0;p<3;p++){
+  if(p>=len(a)&&!carry)break;
+  const d=da[p],n=d*m+carry,k=P[p];
+  const say=`${nm(p,true,true)}: ${m} groups of ${d} = ${d*m}${carry?`, plus ${carry} traded = ${n}`:''}. That's <b>${n}</b>.`;
+  if(n<10){w.ans[p]=n;push(say+` Less than 10, so write <b>${n}</b>.`,p);carry=0}
+  else{const q=Math.floor(n/10),r=n%10;setGrp(mat,k,10*q);
+   push(say+` Circle every group of ten. That makes <b>${q}</b> group${q>1?'s':''} of ten.`,p);
+   removeGrp(mat,k);for(let j=0;j<q;j++)mat[P[p+1]].push('new');w.ans[p]=r;w.carry[p+1]=q;
+   push(`Trade each group of ten ${nm(p)} for 1 ${nm(p+1,false)}: that's ${pl(q,p+1)} moving over. ${pl(r,p)} stay. Write <b>${r}</b> and put the little <b>${q}</b> on top.`,p);carry=q}
+ }
+ if(carry){w.ans[3]=carry;push(`That's ${pl(carry,3)}. Write ${carry} in the ${nm(3)} place.`,3)}
+ settle(mat);push(`Done! ${a} × ${m} = <b>${a*m}</b>. Count the blocks: ${desc(a*m)}.`,null);
+ return S}
+
+function stepsDiv(a,m){
+ const w={op:'÷',a,b:m,res:Math.floor(a/m),q:{},left:{}},S=[],pile=emptyMat(),groups=Array.from({length:m},()=>emptyMat());
+ const push=(say,col)=>{S.push({div:true,pile:clone(pile),groups:clone(groups),w:clone(w),say,col});for(const k of P){pile[k]=pile[k].map(s=>s==='new'?'c':s);groups.forEach(g=>{g[k]=g[k].map(()=>'a')})}};
+ addBlocks(pile,a,'a');const top=len(a)-1;
+ push(`Share <b>${a}</b> equally into <b>${m} groups</b>. Start with the biggest blocks: the ${nm(top)}.`,null);
+ for(let p=top;p>=0;p--){
+  const k=P[p],have=live(pile,k),q=Math.floor(have/m),r=have-q*m;
+  for(let j=0;j<q*m;j++)take(pile,k);groups.forEach(g=>{for(let j=0;j<q;j++)g[k].push('new')});w.q[p]=q;if(p===0)w.rem=r;
+  const left=r?` ${pl(r,p)} ${r===1?'is':'are'} left over.`:' Nothing is left over.';
+  if(!have)push(`${nm(p,true,true)}: there are none to share, so each group gets <b>0</b>. Write 0 on top.`,p);
+  else if(q)push(`${nm(p,true,true)}: share ${have} into ${m} groups. Each group gets <b>${q}</b> (${q} × ${m} = ${q*m}).${left} Write ${q} on top.`,p);
+  else push(`${nm(p,true,true)}: only ${have}. That's not enough to give every group one, so each gets <b>0</b>. Write 0 on top.`,p);
+  if(r&&p>0){for(let j=0;j<r;j++)take(pile,k);for(let j=0;j<10*r;j++)pile[P[p-1]].push('new');w.left[p-1]=r;
+   push(`Break the ${pl(r,p)} left over into ${10*r} ${nm(p-1)}. Now there are <b>${live(pile,P[p-1])}</b> ${nm(p-1)} to share. On paper, the little ${r} goes in front of the next digit.`,p-1)}
+ }
+ const q=w.res,rem=w.rem;
+ push(`Done! ${a} ÷ ${m} = <b>${q}</b>${rem?` <b>R ${rem}</b>`:''}. Each group has ${desc(q)}${rem?`. The ${pl(rem,0)} left can't be shared fairly, so ${rem===1?'it is':'they are'} the remainder`:''}. Check: ${q} × ${m}${rem?` + ${rem}`:''} = ${a}.`,null);
+ return S}
+function divHTML(s){const m=s.groups.length;
+ return `<div class="dv"><p class="mh">Left to share</p>${matHTML(s.pile,false,s.col,false)}<p class="mh">${m} equal groups</p><div class="plates">${s.groups.map((g,j)=>`<div class="plate"><small>Group ${j+1}</small><div class="pb">${[2,1,0].map(i=>g[P[i]].length?`<div class="pr col${i}">${g[P[i]].map(x=>`<i class="b ${BC[i]} s-${x}"></i>`).join('')}</div>`:'').join('')||'<span class="empty">empty</span>'}</div></div>`).join('')}</div></div>`}
+function writtenDiv(w,pw,col){
+ const L=len(w.a),cols=[];for(let i=L-1;i>=0;i--)cols.push(i);const da=dg(w.a);
+ const qt=(x,i)=>x.q[i]===undefined?'':String(x.q[i]);
+ const lead=i=>i>0&&w.q[i]===0&&cols.filter(j=>j>i).every(j=>w.q[j]===0);
+ const cell=(i,cls,t,ch)=>`<div class="c col${i}${i===col?' on':''} ${cls}${ch?' pop':''}">${t}</div>`;
+ let h='<div class="c"></div>'+cols.map(i=>cell(i,'lbl',`<span>${SH[i]}</span>`)).join('')+'<div class="c"></div>';
+ h+='<div class="c"></div>'+cols.map(i=>{const t=qt(w,i);return cell(i,lead(i)?'faded':'',t,pw&&t&&t!==qt(pw,i))}).join('')+`<div class="c rem">${w.rem?'R '+w.rem:''}</div>`;
+ h+=`<div class="c dvs">${w.b}</div>`+cols.map((i,j)=>{const lf=w.left[i];return cell(i,'dd'+(j?'':' first'),`${lf?`<sup>${lf}</sup>`:''}${da[i]}`,pw&&lf&&!pw.left[i])}).join('')+'<div class="c"></div>';
+ return `<div class="written" style="grid-template-columns:1.1em repeat(${L},1.55em) 2.6em" aria-label="${w.a} divided by ${w.b}">${h}</div>`}
+const SZ=[n=>n>40?'min(10px,4cqi)':n>20?'min(14px,5.5cqi)':'min(20px,7.5cqi)',n=>n>40?'min(6px,3cqi)':n>20?'min(9px,4cqi)':n>10?'min(12px,5cqi)':'min(16px,7cqi)',n=>n>12?'min(6px,2cqi)':n>5?'min(9px,2.9cqi)':'min(13px,3.5cqi)',()=>'min(8px,3cqi)'],BC=['one','ten','hun','tho'],LIM=[20,20,9,0];
+function matHTML(m,th,col,build){
+ const idx=th?[3,2,1,0]:[2,1,0];
+ return `<div class="mat" style="grid-template-columns:repeat(${idx.length},minmax(0,1fr))">`+idx.map(i=>{
+  const it=m[P[i]],n=live(m,P[i]);
+  const ord=[...it.filter(s=>s==='grp'),...it.filter(s=>s!=='grp'&&s!=='gone'),...it.filter(s=>s==='gone')];
+  let ch='';
+  for(let j=0;j<ord.length;j+=10){const c=ord.slice(j,j+10),lasso=c.length===10&&c.every(s=>s==='grp'),pad=i===0&&j+10>=ord.length?10-c.length:0;
+   ch+=`<div class="chunk${lasso?' lasso':''}">${c.map(s=>`<i class="b ${BC[i]} s-${s}"></i>`).join('')}${'<i class="slot"></i>'.repeat(pad)}</div>`}
+  if(!ord.length)ch=`<p class="empty">none</p>`;
+  const foot=build?`<footer><button data-act="minus" data-p="${i}" aria-label="Take away one ${ONE[i]}" ${n?'':'disabled'}>−</button><button data-act="plus" data-p="${i}" aria-label="Add one ${ONE[i]}" ${n>=LIM[i]?'disabled':''}>+</button></footer>`:'';
+  return `<section class="mcol col${i}${i===col?' on':''}" style="--u:${SZ[i](it.length)}"><header><span>${cap(NAME[i])}</span><b class="cnt${n>9?' over':''}" aria-label="${n} ${NAME[i]}">${n}</b></header><div class="blocks">${ch}</div>${foot}</section>`}).join('')+'</div>'}
+
+const topTxt=(w,i)=>{if(w.op==='−'){const v=w.top[i]||[];return v.length>1?v.slice(1).map((x,j,r)=>j<r.length-1?`<s>${x}</s>`:x).join(' '):''}return w.carry[i]?String(w.carry[i]):''};
+const ansTxt=(w,i)=>w.ans[i]===undefined?'':String(w.ans[i]);
+function written(w,pw,col){
+ const nc=Math.max(len(w.a),len(w.b),len(w.res)),cols=[];for(let i=nc-1;i>=0;i--)cols.push(i);
+ const da=dg(w.a),db=dg(w.b);
+ const cell=(i,cls,t,ch)=>`<div class="c col${i}${i===col?' on':''} ${cls}${ch?' pop':''}">${t}</div>`;
+ let h='<div class="c"></div>'+cols.map(i=>cell(i,'lbl',`<span>${SH[i]}</span>`)).join('');
+ h+='<div class="c"></div>'+cols.map(i=>{const t=topTxt(w,i);return cell(i,'tp',t,pw&&t&&t!==topTxt(pw,i))}).join('');
+ h+='<div class="c"></div>'+cols.map(i=>cell(i,w.op==='−'&&(w.top[i]||[]).length>1?'strike':'',i<len(w.a)?da[i]:'')).join('');
+ h+=`<div class="c">${w.op}</div>`+cols.map(i=>cell(i,'',i<len(w.b)?db[i]:'')).join('');
+ h+='<div class="rule"></div><div class="c"></div>'+cols.map(i=>{const t=ansTxt(w,i);return cell(i,i>0&&i>=len(w.res)?'faded':'',t,pw&&t&&t!==ansTxt(pw,i))}).join('');
+ return `<div class="written" style="grid-template-columns:repeat(${nc+1},1.15em)" aria-label="${w.a} ${w.op} ${w.b}">${h}</div>`}
+function area(a,m){const d=dg(a),ps=[];for(let i=2;i>=0;i--)if(d[i])ps.push({i,v:d[i]*VAL[i]});if(!ps.length)return '';
+ return `<h3 style="margin-top:18px">Another way: break ${a} apart</h3><div class="area">${ps.map(p=>`<div class="box col${p.i}" style="flex-grow:${Math.sqrt(p.v).toFixed(2)}"><span>${p.v} × ${m}</span><b>${p.v*m}</b></div>`).join('')}</div><p class="sum">${ps.map(p=>p.v*m).join(' + ')} = <b>${a*m}</b></p>`}
+
+let mode='build',st=null,chal=null;
+let bm=emptyMat();addBlocks(bm,347,'a');
+const probs={add:[368,147],subtract:[403,158],multiply:[124,3],divide:[156,3]};
+const OPS={add:'+',subtract:'−',multiply:'×',divide:'÷'};
+const PRE={add:[[245,132,'no trading'],[368,147,'trade twice'],[475,86,'trade twice'],[789,456,'makes a thousand']],
+ subtract:[[586,243,'no borrowing'],[452,178,'borrow twice'],[403,158,'borrow across a 0'],[700,246,'two zeros']],
+ multiply:[[213,3,'no trading'],[124,3,'trade once'],[236,4,'trade twice'],[409,5,'zero in the middle']],
+ divide:[[96,4,'break a ten'],[156,3,'break a hundred'],[425,3,'with a remainder'],[608,4,'zero in the middle']]};
+
+function renderSteps(){
+ const s=st.steps[st.i],prev=st.steps[st.i-1],n=st.steps.length;
+ $('#say').innerHTML=`<p class="stepn">Step ${st.i+1} of ${n}</p><p class="talk">${s.say}</p><div class="dots">${st.steps.map((_,j)=>`<i class="${j<=st.i?'done':''}"></i>`).join('')}</div>`;
+ if(s.div){$('#mat').innerHTML=divHTML(s);$('#wr').innerHTML='<h3>On paper</h3>'+writtenDiv(s.w,prev&&prev.w,s.col)}
+ else{$('#mat').innerHTML=matHTML(s.mat,s.w.res>999,s.col,false);
+ $('#wr').innerHTML='<h3>On paper</h3>'+written(s.w,prev&&prev.w,s.col)+(mode==='multiply'?area(s.w.a,s.w.b):'')}
+ $('#ctl').innerHTML=`<button data-act="back" ${st.i?'':'disabled'}>Back</button><button class="primary" data-act="next" ${st.i<n-1?'':'disabled'}>${st.i<n-1?'Next step':'All done'}</button><button class="ghost" data-act="restart">Start over</button>`;
+}
+function renderProb(){const [a,b]=probs[mode];
+ $('#prob').innerHTML=`<form id="pf"><label class="sr" for="pa">First number</label><input id="pa" type="number" inputmode="numeric" min="0" max="999" value="${a}"><span class="op">${OPS[mode]}</span><label class="sr" for="pb">Second number</label><input id="pb" type="number" inputmode="numeric" min="${mode==='multiply'?1:mode==='divide'?2:0}" max="${mode==='multiply'||mode==='divide'?9:999}" value="${b}"><button class="primary">Show me</button></form>
+ <div class="chips">${PRE[mode].map(([x,y,t])=>`<button class="chip" data-act="pre" data-a="${x}" data-b="${y}">${x} ${OPS[mode]} ${y}<small>${t}</small></button>`).join('')}</div><p class="err" id="perr"></p>`}
+function bad(a,b){
+ if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0)return 'Use whole numbers.';
+ if(mode==='add'&&(a>999||b>999))return 'Use numbers up to 999.';
+ if(mode==='subtract'){if(a>999)return 'Use a first number up to 999.';if(b>a)return "The first number has to be the bigger one. We can't take away more blocks than we have."}
+ if(mode==='multiply'){if(a>999)return 'Use a first number up to 999.';if(b<1||b>9)return 'Multiply by one digit, 1 to 9.';if(a*b>2500)return 'That answer needs more blocks than fit on the mat. Try one under 2,500.'}
+ if(mode==='divide'){if(a<1||a>999)return 'Use a number from 1 to 999 to share.';if(b<2||b>9)return 'Share into 2 to 9 groups.'}
+ return ''}
+function run(a,b){probs[mode]=[a,b];st={steps:mode==='add'?stepsAdd(a,b):mode==='subtract'?stepsSub(a,b):mode==='divide'?stepsDiv(a,b):stepsMul(a,b),i:0};renderSteps()}
+
+function bigDigits(v){const s=String(v);return s.split('').map((d,j)=>`<span class="col${s.length-1-j}">${d}</span>`).join('')}
+function renderBuild(msg){
+ const c=[0,1,2].map(i=>live(bm,P[i])),v=c[0]+c[1]*10+c[2]*100,o=[0,1].find(i=>c[i]>9);
+ $('#say').innerHTML=`<p class="stepn">Your number</p><p class="big" aria-label="${v}">${bigDigits(v)}</p>
+  <p class="exp">${[2,1,0].map(i=>c[i]*VAL[i]).join(' + ')} = ${v}</p><p class="words">${words(v)}</p>
+  ${o!==undefined?`<p class="note">The ${NAME[o]} column has ${c[o]}, but a place can only hold 0 to 9. Bundle 10 ${NAME[o]} into 1 ${ONE[o+1]} to write it the usual way.</p>`:''}`;
+ $('#mat').innerHTML=matHTML(bm,false,null,true);
+ const tr=[['bundle',0,'Bundle 10 ones → 1 ten',c[0]>=10&&c[1]<20],['bundle',1,'Bundle 10 tens → 1 hundred',c[1]>=10&&c[2]<9],['break',1,'Break 1 ten → 10 ones',c[1]>=1&&c[0]<=10],['break',2,'Break 1 hundred → 10 tens',c[2]>=1&&c[1]<=10]];
+ $('#ctl').innerHTML=tr.map(([a,p,l,ok])=>`<button data-act="${a}" data-p="${p}" ${ok?'':'disabled'}>${l}</button>`).join('');
+ $('#wr').innerHTML=`<h3>Build any number</h3><form id="bf" class="row"><label class="sr" for="bn">Number to build</label><input id="bn" type="number" inputmode="numeric" min="0" max="999" placeholder="507"><button>Build it</button></form>
+  <h3>Challenge</h3><p class="chal">${chal?chal.text:'Get a number to build with the + and − buttons and the trades.'}</p>
+  <div class="row"><button data-act="newchal">${chal?'Another one':'Give me a challenge'}</button><button class="primary" data-act="check" ${chal?'':'disabled'}>Check</button></div><p class="fb" aria-live="polite">${msg||''}</p>`;
+}
+const rnd=n=>Math.floor(Math.random()*n);
+function newChal(){const r=Math.random();let n;
+ if(r<.45){n=100+rnd(900);return{n,kind:'make',text:`Build <b>${n}</b> using the fewest blocks.`}}
+ if(r<.75){n=100*(1+rnd(8))+10*rnd(10)+rnd(10);return{n,kind:'tens',text:`Build <b>${n}</b>, but use <b>more than 9 tens</b>.`}}
+ n=10+rnd(490);return{n,kind:'ones',text:`Build <b>${n}</b>, but use <b>more than 9 ones</b>.`}}
+function checkChal(){const c=[0,1,2].map(i=>live(bm,P[i])),v=c[0]+c[1]*10+c[2]*100,ex=`${c[2]} hundreds + ${c[1]} tens + ${c[0]} ones`;
+ if(v!==chal.n)return `Not yet. Your blocks make ${v}. ${v<chal.n?`You need ${chal.n-v} more.`:`That's ${v-chal.n} too many.`}`;
+ if(chal.kind==='make'&&c.some(x=>x>9))return 'Right number! Now bundle so every column has 9 or fewer.';
+ if(chal.kind==='tens'&&c[1]<=9)return 'Right number! Now break a hundred into 10 tens.';
+ if(chal.kind==='ones'&&c[0]<=9)return 'Right number! Now break a ten into 10 ones.';
+ return `Yes! ${ex} = ${chal.n}.${chal.kind==='make'?'':' Same number, different blocks.'}`}
+const age=()=>{for(const k of P)bm[k]=bm[k].map(()=>'a')};
+
+function setMode(m){mode=m;document.body.dataset.mode=m;
+ document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.m===m?'page':'false'));
+ if(m==='build'){$('#prob').hidden=true;renderBuild()}else{$('#prob').hidden=false;renderProb();run(...probs[m])}}
+const MODES=['build','add','subtract','multiply','divide'];
+const route=()=>{const h=location.hash.slice(1);setMode(MODES.includes(h)?h:'build')};
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.disabled)return;
+ const act=t.dataset.act,p=+t.dataset.p;
+ if(act==='next'&&st.i<st.steps.length-1){st.i++;renderSteps()}
+ else if(act==='back'&&st.i>0){st.i--;renderSteps()}
+ else if(act==='restart'){st.i=0;renderSteps()}
+ else if(act==='pre'){const a=+t.dataset.a,b=+t.dataset.b;$('#pa').value=a;$('#pb').value=b;$('#perr').textContent='';run(a,b)}
+ else if(act==='plus'){age();bm[P[p]].push('new');renderBuild()}
+ else if(act==='minus'){age();take(bm,P[p]);renderBuild()}
+ else if(act==='bundle'){age();for(let j=0;j<10;j++)take(bm,P[p]);bm[P[p+1]].push('new');renderBuild()}
+ else if(act==='break'){age();take(bm,P[p]);for(let j=0;j<10;j++)bm[P[p-1]].push('new');renderBuild()}
+ else if(act==='newchal'){chal=newChal();renderBuild()}
+ else if(act==='check'){renderBuild(checkChal())}
+ else return;
+ const sel=`[data-act="${act}"]`+(t.dataset.p!==undefined?`[data-p="${t.dataset.p}"]`:''),f=document.querySelector(sel);
+ if(f&&!f.disabled&&act!=='pre')f.focus();
+});
+document.addEventListener('submit',e=>{e.preventDefault();
+ if(e.target.id==='pf'){const a=parseInt($('#pa').value,10),b=parseInt($('#pb').value,10),er=bad(a,b);$('#perr').textContent=er;if(!er)run(a,b)}
+ if(e.target.id==='bf'){const n=parseInt($('#bn').value,10);if(Number.isInteger(n)&&n>=0&&n<=999){bm=emptyMat();addBlocks(bm,n,'new');renderBuild()}else renderBuild('Type a number from 0 to 999.')}
+});
+document.addEventListener('keydown',e=>{if(mode==='build'||e.target.closest('input'))return;
+ if(e.key==='ArrowRight'&&st.i<st.steps.length-1){st.i++;renderSteps()}
+ if(e.key==='ArrowLeft'&&st.i>0){st.i--;renderSteps()}});
+window.addEventListener('hashchange',route);
+route();
+}
+</script>
+</body></html>
